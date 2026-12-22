@@ -18,8 +18,8 @@ function renderOrders(items){
   }
 }
 function updatePagination(){
-  // TODO 1: запишите номер текущей страницы и totalPages в pageLabel.
-  // TODO 2: отключите prev на первой странице, next — на последней.
+  pageLabel.textContent = 'Страница ' + currentPage + ' из ' + totalPages;
+    prev.disabled = currentPage <= 1; next.disabled = currentPage >= totalPages;
 }
 async function loadPage(page){
   status.textContent='Загружаем страницу…';status.classList.remove('error');
