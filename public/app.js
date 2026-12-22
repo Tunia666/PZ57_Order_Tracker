@@ -18,19 +18,28 @@ function renderOrders(items){
   }
 }
 function updatePagination(){
-  // TODO 1: запишите номер текущей страницы и totalPages в pageLabel.
-  // TODO 2: отключите prev на первой странице, next — на последней.
+  pageLabel.textContent='Страница '+currentPage+' из '+totalPages;
+  prev.disabled=currentPage<=1;
+  next.disabled=currentPage>=totalPages;
 }
 async function loadPage(page){
   status.textContent='Загружаем страницу…';status.classList.remove('error');
   prev.disabled=true;next.disabled=true;reload.disabled=true;
   try{
-    // TODO 3: составьте URL /api/orders с параметрами page и limit=pageSize.
-    // TODO 4: вызовите fetch, проверьте response.ok и получите JSON.
-    // TODO 5: обновите currentPage, totalPages и total из ответа.
-    // TODO 6: вызовите renderOrders и updatePagination, обновите status.
+    const url='/api/orders?page='+page+'&limit='+pageSize;
+    const response=await fetch(url);
+    if(!response.ok) throw new Error('HTTP '+response.status);
+    const data=await response.json();
+    currentPage=data.page;
+    totalPages=data.totalPages;
+    total.textContent=String(data.total);
+    renderOrders(data.items);
+    updatePagination();
+    status.textContent='Загружено заказов на странице: '+data.items.length+'.';
   }catch(error){status.textContent='Ошибка загрузки: '+error.message;status.classList.add('error');updatePagination();}
   finally{reload.disabled=false;}
 }
-// TODO 7: обработайте клики prev, next и reload.
-// TODO 8: загрузите первую страницу.
+prev.addEventListener('click',()=>{if(currentPage>1) loadPage(currentPage-1);});
+next.addEventListener('click',()=>{if(currentPage<totalPages) loadPage(currentPage+1);});
+reload.addEventListener('click',()=>loadPage(currentPage));
+loadPage(1);
