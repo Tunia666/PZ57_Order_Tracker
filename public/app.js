@@ -27,10 +27,12 @@ async function loadPage(page){
   try{
         const params = new URLSearchParams({ page, limit: pageSize });
     const response = await fetch('/api/orders?' + params); if (!response.ok) throw new Error('HTTP ' + response.status); const data = await response.json();
-    currentPage = data.page; totalPages = data.totalPages; total = data.total;
-    renderOrders(data.items); updatePagination(); status.textContent = 'Всего заказов: ' + total;
+    currentPage = data.page; totalPages = data.totalPages; total.textContent = data.total;
+    renderOrders(data.items); updatePagination(); status.textContent = 'Загружено заказов: ' + data.items.length;
   }catch(error){status.textContent='Ошибка загрузки: '+error.message;status.classList.add('error');updatePagination();}
   finally{reload.disabled=false;}
 }
-// TODO 7: обработайте клики prev, next и reload.
-// TODO 8: загрузите первую страницу.
+prev.addEventListener('click', () => loadPage(currentPage - 1));
+next.addEventListener('click', () => loadPage(currentPage + 1));
+reload.addEventListener('click', () => loadPage(currentPage));
+loadPage(1);
