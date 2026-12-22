@@ -25,10 +25,10 @@ async function loadPage(page){
   status.textContent='Загружаем страницу…';status.classList.remove('error');
   prev.disabled=true;next.disabled=true;reload.disabled=true;
   try{
-    // TODO 3: составьте URL /api/orders с параметрами page и limit=pageSize.
-    // TODO 4: вызовите fetch, проверьте response.ok и получите JSON.
-    // TODO 5: обновите currentPage, totalPages и total из ответа.
-    // TODO 6: вызовите renderOrders и updatePagination, обновите status.
+        const params = new URLSearchParams({ page, limit: pageSize });
+    const response = await fetch('/api/orders?' + params); if (!response.ok) throw new Error('HTTP ' + response.status); const data = await response.json();
+    currentPage = data.page; totalPages = data.totalPages; total = data.total;
+    renderOrders(data.items); updatePagination(); status.textContent = 'Всего заказов: ' + total;
   }catch(error){status.textContent='Ошибка загрузки: '+error.message;status.classList.add('error');updatePagination();}
   finally{reload.disabled=false;}
 }
