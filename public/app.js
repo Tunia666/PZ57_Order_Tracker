@@ -7,7 +7,7 @@ const next=document.querySelector('#next');
 const reload=document.querySelector('#reload');
 let currentPage=1;
 let totalPages=1;
-const pageSize=6;
+let pageSize=6; const sizeSelect=document.querySelector('#pageSize');
 function renderOrders(items){
   list.replaceChildren();
   for(const item of items){const card=document.createElement('article');card.className='item';
@@ -23,16 +23,17 @@ function updatePagination(){
 }
 async function loadPage(page){
   status.textContent='Загружаем страницу…';status.classList.remove('error');
-  prev.disabled=true;next.disabled=true;reload.disabled=true;
+  prev.disabled=true;next.disabled=true;reload.disabled=true; sizeSelect.disabled=true;
   try{
         const params = new URLSearchParams({ page, limit: pageSize });
     const response = await fetch('/api/orders?' + params); if (!response.ok) throw new Error('HTTP ' + response.status); const data = await response.json();
     currentPage = data.page; totalPages = data.totalPages; total.textContent = data.total;
     renderOrders(data.items); updatePagination(); status.textContent = 'Загружено заказов: ' + data.items.length;
   }catch(error){status.textContent='Ошибка загрузки: '+error.message;status.classList.add('error');updatePagination();}
-  finally{reload.disabled=false;}
+  finally{reload.disabled=false; sizeSelect.disabled=false;}
 }
 prev.addEventListener('click', () => loadPage(currentPage - 1));
 next.addEventListener('click', () => loadPage(currentPage + 1));
 reload.addEventListener('click', () => loadPage(currentPage));
+sizeSelect.addEventListener('change', () => { pageSize = Number(sizeSelect.value); loadPage(1); });
 loadPage(1);
