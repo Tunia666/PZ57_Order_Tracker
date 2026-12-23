@@ -7,7 +7,7 @@ const next=document.querySelector('#next');
 const reload=document.querySelector('#reload');
 let currentPage=1;
 let totalPages=1;
-const pageSize=6;
+let pageSize=6; const sizeSelect=document.querySelector('#pageSize');
 function renderOrders(items){
   list.replaceChildren();
   for(const item of items){const card=document.createElement('article');card.className='item';
@@ -18,19 +18,22 @@ function renderOrders(items){
   }
 }
 function updatePagination(){
-  // TODO 1: запишите номер текущей страницы и totalPages в pageLabel.
-  // TODO 2: отключите prev на первой странице, next — на последней.
+  pageLabel.textContent = 'Страница ' + currentPage + ' из ' + totalPages;
+    prev.disabled = currentPage <= 1; next.disabled = currentPage >= totalPages;
 }
 async function loadPage(page){
   status.textContent='Загружаем страницу…';status.classList.remove('error');
-  prev.disabled=true;next.disabled=true;reload.disabled=true;
+  prev.disabled=true;next.disabled=true;reload.disabled=true; sizeSelect.disabled=true;
   try{
-    // TODO 3: составьте URL /api/orders с параметрами page и limit=pageSize.
-    // TODO 4: вызовите fetch, проверьте response.ok и получите JSON.
-    // TODO 5: обновите currentPage, totalPages и total из ответа.
-    // TODO 6: вызовите renderOrders и updatePagination, обновите status.
+        const params = new URLSearchParams({ page, limit: pageSize });
+    const response = await fetch('/api/orders?' + params); if (!response.ok) throw new Error('HTTP ' + response.status); const data = await response.json();
+    currentPage = data.page; totalPages = data.totalPages; total.textContent = data.total;
+    renderOrders(data.items); updatePagination(); status.textContent = 'Загружено заказов: ' + data.items.length;
   }catch(error){status.textContent='Ошибка загрузки: '+error.message;status.classList.add('error');updatePagination();}
-  finally{reload.disabled=false;}
+  finally{reload.disabled=false; sizeSelect.disabled=false;}
 }
-// TODO 7: обработайте клики prev, next и reload.
-// TODO 8: загрузите первую страницу.
+prev.addEventListener('click', () => loadPage(currentPage - 1));
+next.addEventListener('click', () => loadPage(currentPage + 1));
+reload.addEventListener('click', () => loadPage(currentPage));
+sizeSelect.addEventListener('change', () => { pageSize = Number(sizeSelect.value); loadPage(1); });
+loadPage(1);
